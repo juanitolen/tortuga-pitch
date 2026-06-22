@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tortuga · A câmera que prevê o acidente</title>
+<meta name="description" content="Tortuga transforma a câmera que você já tem num sensor que prevê o acidente antes do incidente. Pitch · Innovation Challenge CUP 2026 · FIAP × SPI.">
+<style>
+/* ============================================================
+     TORTUGA · Design System (estilo Apple) · Pitch
+   ============================================================ */
+:root{
+  --primary:#0071E3;
+  --secondary:#2997FF;
+  --accent:#0071E3;
+  --bg:#FFFFFF;
+  --bg-soft:#F5F5F7;
+  --text:#2E2E2F;
+  --text-soft:#6E6E73;
+  --link:#0066CC;
+  --hairline:#D2D2D7;
+  /* destaque: a cor que existe pra se destacar */
+  --cow:#7B2FF7;
+  --cow-2:#D6249F;
+
+  --font-body:"SF Pro Text","Helvetica Neue",Arial,system-ui,-apple-system,sans-serif;
+  --font-head:"SF Pro Display","Helvetica Neue",Arial,system-ui,-apple-system,sans-serif;
+
+  --u:4px;
+  --radius:5px;
+  --radius-lg:18px;
+  --maxw:1024px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);color:var(--text);background:var(--bg);line-height:1.47;
+  letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-head);font-weight:600;letter-spacing:-.02em;line-height:1.05}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+section{position:relative}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:48px;
+  background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08);
+  display:flex;align-items:center;justify-content:center}
+.nav-inner{width:100%;max-width:var(--maxw);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;padding:0 clamp(16px,5vw,24px)}
+.nav-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.nav-logo{font-family:var(--font-head);font-weight:600;font-size:clamp(16px,4.5vw,19px);
+  letter-spacing:-.02em;color:var(--text);white-space:nowrap}
+.nav-logo span{color:var(--primary)}
+.nav-links{display:flex;gap:clamp(14px,3vw,26px);list-style:none;flex-wrap:nowrap}
+.nav-links a{color:var(--text);font-size:12px;opacity:.85;transition:opacity .2s;white-space:nowrap}
+.nav-links a:hover{opacity:1;text-decoration:none;color:var(--primary)}
+@media(max-width:880px){.nav-links{display:none}}
+
+/* ---------- SCENE LABEL ---------- */
+.scene-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);
+  font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--primary);margin-bottom:16px}
+.scene-tag::before{content:"";width:26px;height:2px;background:currentColor}
+.dark .scene-tag{color:var(--secondary)}
+
+/* ---------- HERO (capa do pitch) ---------- */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:120px 24px 60px;
+  background:radial-gradient(120% 90% at 50% 0%,#eaf4ff 0%,#ffffff 55%);overflow:hidden}
+.hero .eyebrow{color:var(--primary);font-weight:600;font-size:clamp(15px,2.4vw,21px);
+  margin-bottom:10px;font-family:var(--font-head)}
+.hero h1{font-size:clamp(44px,8.4vw,104px);line-height:.98;font-weight:700;
+  background:linear-gradient(180deg,#1d1d1f 0%,#434348 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(19px,3vw,27px);color:var(--text-soft);max-width:660px;
+  margin:24px auto 0;font-weight:400}
+.hero-meta{margin-top:40px;font-size:13px;color:var(--text-soft);letter-spacing:.04em}
+
+/* ---------- GENERIC BAND ---------- */
+.band{padding:clamp(80px,12vh,140px) 24px}
+.band.soft{background:var(--bg-soft)}
+.band.dark{background:#000;color:#f5f5f7}
+.wrap{max-width:var(--maxw);margin:0 auto}
+.center{text-align:center}
+.h2{font-size:clamp(32px,5.4vw,60px);line-height:1.04;margin-bottom:18px}
+.lead{font-size:clamp(18px,2.4vw,24px);color:var(--text-soft);max-width:740px;line-height:1.45}
+.center .lead{margin-left:auto;margin-right:auto}
+.dark .lead{color:#a1a1a6}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),
+  transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- ACT 1: O PROBLEMA (dark, tenso) ---------- */
+.problem{background:#0a0a0a;color:#f5f5f7;text-align:center}
+.problem .big-line{font-family:var(--font-head);font-weight:700;
+  font-size:clamp(34px,6.5vw,72px);line-height:1.02;max-width:920px;margin:0 auto}
+.problem .big-line em{font-style:normal;color:#ff453a}
+.problem .sub-line{margin-top:24px;font-size:clamp(18px,2.4vw,23px);color:#a1a1a6;
+  max-width:620px;margin-left:auto;margin-right:auto}
+
+/* counters row */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px}
+@media(max-width:680px){.stats{grid-template-columns:1fr}}
+.stat{padding:8px}
+.stat .num{font-family:var(--font-head);font-weight:700;font-size:clamp(40px,6vw,60px);
+  line-height:1;color:#fff}
+.stat .num.red{color:#ff453a}
+.stat .cap{margin-top:12px;color:#a1a1a6;font-size:15px;line-height:1.5}
+
+/* ---------- THE TURN (a virada) ---------- */
+.turn{text-align:center;background:radial-gradient(120% 100% at 50% 0%,#eaf4ff,#fff 60%)}
+.turn .h2{font-size:clamp(30px,5.2vw,58px)}
+.turn .h2 .hl{color:var(--primary)}
+
+/* ---------- ACT 2: SOLUÇÃO / fases ---------- */
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
+@media(max-width:760px){.phase-grid{grid-template-columns:1fr}}
+.phase-card{background:#fff;border-radius:var(--radius-lg);padding:44px 38px;
+  border:1px solid var(--hairline);position:relative;overflow:hidden;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s;transform-style:preserve-3d}
+.phase-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -20px rgba(0,0,0,.18)}
+.phase-num{font-family:var(--font-head);font-size:15px;font-weight:600;color:var(--primary);
+  letter-spacing:.02em;text-transform:uppercase;margin-bottom:14px}
+.phase-card h3{font-size:30px;margin-bottom:14px}
+.phase-card p{color:var(--text-soft);font-size:17px;line-height:1.5}
+.phase-card .glow{position:absolute;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(41,151,255,.25),transparent 70%);
+  top:-120px;right:-100px;pointer-events:none}
+
+/* ---------- O DIFERENCIAL (destaque) ---------- */
+.cow-band{background:
+   radial-gradient(90% 70% at 15% 0%,rgba(123,47,247,.5),transparent 60%),
+   radial-gradient(90% 80% at 90% 100%,rgba(214,36,159,.45),transparent 60%),
+   #120016;color:#fff;overflow:hidden}
+.cow-head{text-align:center;max-width:820px;margin:0 auto}
+.cow-kicker{display:inline-block;font-family:var(--font-head);font-weight:700;font-size:14px;
+  letter-spacing:.18em;text-transform:uppercase;
+  background:linear-gradient(120deg,#fff,#e9c6ff);-webkit-background-clip:text;
+  background-clip:text;color:transparent;margin-bottom:18px}
+.cow-band .h2{font-size:clamp(34px,6vw,68px)}
+.cow-band .h2 .pink{background:linear-gradient(120deg,#c77dff,#ff6ec7);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.cow-lead{color:#e7d6ff;font-size:clamp(18px,2.4vw,23px);max-width:680px;margin:18px auto 0;
+  line-height:1.5}
+.cow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px}
+@media(max-width:880px){.cow-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.cow-grid{grid-template-columns:1fr}}
+.cow-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius-lg);padding:30px 26px;backdrop-filter:blur(6px);
+  transition:transform .4s cubic-bezier(.2,.7,.2,1),background .4s}
+.cow-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.1)}
+.cow-card .ic{font-size:30px;margin-bottom:16px}
+.cow-card h4{font-family:var(--font-head);font-size:21px;font-weight:600;margin-bottom:8px}
+.cow-card p{color:#cdb8e6;font-size:15px;line-height:1.55}
+.cow-card .tagline{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#ff8ad6}
+
+/* ---------- DEMO (painéis de cena) ---------- */
+.board-head{text-align:center;max-width:760px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+@media(max-width:860px){.board{grid-template-columns:1fr;max-width:460px;margin-left:auto;margin-right:auto}}
+.panel{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--hairline);
+  background:#fff;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.panel:hover{transform:translateY(-6px);box-shadow:0 28px 56px -22px rgba(0,0,0,.25)}
+.panel .frame{aspect-ratio:4/3;position:relative;display:flex;align-items:flex-end;
+  padding:18px;color:#fff;overflow:hidden}
+.panel .frame::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72));z-index:1}
+.frame.s1{background:linear-gradient(135deg,#1d7a3f,#34c759)}
+.frame.s2{background:linear-gradient(135deg,#a31515,#ff453a)}
+.frame.s3{background:linear-gradient(135deg,#8a4b00,#ff9f0a)}
+.panel .scene-no{position:absolute;top:14px;left:16px;z-index:2;font-family:var(--font-head);
+  font-weight:700;font-size:13px;letter-spacing:.12em;background:rgba(0,0,0,.32);
+  padding:5px 12px;border-radius:980px;backdrop-filter:blur(4px)}
+.panel .verdict{position:relative;z-index:2;font-family:var(--font-head);font-weight:700;
+  font-size:clamp(22px,3vw,30px);line-height:1.05}
+.panel .body{padding:22px 22px 26px}
+.panel .shot{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-soft);margin-bottom:8px}
+.panel .body p{font-size:15px;color:var(--text-soft);line-height:1.55}
+.board-note{text-align:center;margin-top:36px;font-size:14px;color:var(--text-soft)}
+
+.pill{display:inline-block;padding:4px 12px;border-radius:980px;font-size:12px;font-weight:600;
+  background:rgba(0,113,227,.1);color:var(--primary);margin-bottom:20px}
+.dark .pill{background:rgba(41,151,255,.15);color:var(--secondary)}
+
+/* ---------- HARDWARE 3D ---------- */
+.hw{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;margin-top:56px}
+@media(max-width:860px){.hw{grid-template-columns:1fr;gap:36px}}
+.hw-stage{perspective:1400px}
+.hw-frame{border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:0 50px 90px -30px rgba(0,0,0,.35);transform:rotateX(8deg) rotateY(-12deg);
+  transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
+.hw-frame img{width:100%}
+.hw-specs{list-style:none;display:flex;flex-direction:column;gap:22px}
+.hw-specs li{display:flex;gap:16px;align-items:flex-start}
+.hw-specs .sic{flex:0 0 44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;font-size:22px}
+.hw-specs h4{font-family:var(--font-head);font-size:18px;font-weight:600}
+.hw-specs p{font-size:15px;color:#a1a1a6}
+
+/* ---------- PROOF / METRICS ---------- */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:60px}
+@media(max-width:760px){.metrics{grid-template-columns:1fr 1fr}}
+.metric{text-align:center}
+.metric .big{font-family:var(--font-head);font-weight:700;font-size:clamp(38px,6vw,62px);
+  line-height:1;background:linear-gradient(180deg,var(--secondary),var(--primary));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.metric .lbl{margin-top:10px;color:var(--text-soft);font-size:15px}
+
+/* ---------- SPI × TORTUGA (parceria) ---------- */
+.partner{background:#0a0a0a;color:#f5f5f7;text-align:center;overflow:hidden}
+.partner .lockup{display:flex;align-items:center;justify-content:center;gap:clamp(20px,6vw,56px);
+  margin:8px auto 0;flex-wrap:wrap}
+.partner .spi-logo{height:clamp(110px,18vw,160px);width:clamp(110px,18vw,160px);border-radius:50%;
+  box-shadow:0 30px 70px -25px rgba(123,47,247,.5)}
+.partner .x{font-family:var(--font-head);font-weight:300;font-size:clamp(36px,7vw,72px);
+  color:#6e6e73;line-height:1}
+.partner .tortuga-mark{font-family:var(--font-head);font-weight:700;
+  font-size:clamp(40px,9vw,86px);letter-spacing:-.03em;
+  background:linear-gradient(120deg,#2997FF,#0071E3);-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.partner .roles{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:760px;
+  margin:60px auto 0;text-align:left}
+@media(max-width:620px){.partner .roles{grid-template-columns:1fr}}
+.partner .role{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--radius-lg);padding:28px 26px}
+.partner .role .who{font-family:var(--font-head);font-weight:700;font-size:14px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--secondary);margin-bottom:10px}
+.partner .role p{color:#a1a1a6;font-size:16px;line-height:1.55}
+.partner .tag-spi{color:#c77dff}
+
+/* ---------- THE ASK (fechamento) ---------- */
+.ask{text-align:center;background:radial-gradient(120% 100% at 50% 100%,#dceeff 0%,#fff 60%)}
+.ask .h2{margin-bottom:14px}
+.ask .lead{margin-bottom:18px}
+.ask-points{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:30px 0 36px}
+.ask-points span{background:#fff;border:1px solid var(--hairline);border-radius:980px;
+  padding:9px 18px;font-size:14px;color:var(--text);font-weight:500}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--bg-soft);color:var(--text-soft);font-size:12px;padding:40px 24px;
+  border-top:1px solid var(--hairline)}
+.foot-inner{max-width:var(--maxw);margin:0 auto;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:16px}
+.foot-brand{display:flex;align-items:center;gap:12px}
+.foot-spi{height:40px;width:40px;border-radius:50%;flex:0 0 auto}
+@media(max-width:560px){.foot-inner{flex-direction:column;text-align:center}
+  .foot-brand{flex-direction:column}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:760px){
+  .band{padding:clamp(60px,9vh,96px) 20px}
+  .hero{padding:104px 20px 56px;min-height:auto}
+  .hw{gap:28px}
+  .hw-frame{transform:rotateX(4deg) rotateY(-6deg)}
+}
+@media(max-width:480px){
+  .hero .sub{font-size:18px}
+  .phase-card{padding:32px 24px}
+  .phase-card h3{font-size:25px}
+}
+@media(hover:none){
+  .phase-card:hover,.cow-card:hover,.panel:hover{transform:none}
+  .hw-frame{transform:rotateX(4deg) rotateY(-6deg)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .hw-frame{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-logo">Tortuga<span>.</span></div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#problema">O problema</a></li>
+      <li><a href="#solucao">A solução</a></li>
+      <li><a href="#diferencial">O diferencial</a></li>
+      <li><a href="#demo">A demo</a></li>
+      <li><a href="#prova">A prova</a></li>
+      <li><a href="#pedido">O pedido</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ CENA 0 · CAPA ============ -->
+<header class="hero">
+  <div class="eyebrow">Pitch · Innovation Challenge CUP 2026 · FIAP × SPI</div>
+  <h1>A câmera<br>que prevê<br>o acidente.</h1>
+  <p class="sub">A maioria das câmeras documenta o acidente depois que ele acontece. O Tortuga o vê chegando, e avisa antes do incidente.</p>
+  <div class="hero-meta">5 minutos · da detecção à prevenção</div>
+</header>
+
+<!-- ============ ATO 1 · O PROBLEMA ============ -->
+<section class="band problem" id="problema">
+  <div class="wrap reveal">
+    <div class="scene-tag" style="color:#ff453a;justify-content:center">Ato 1 · O problema</div>
+    <p class="big-line">A câmera do chão de fábrica vê tudo.<br>E não entende <em>nada</em>.</p>
+    <p class="sub-line">Ela grava a queda, o EPI ausente, a postura de risco. Mas só serve para assistir ao acidente de novo, depois que já aconteceu.</p>
+    <div class="stats">
+      <div class="stat"><div class="num red">&lt; 1s</div><div class="cap">é o tempo de uma queda. Mais rápido do que qualquer supervisor consegue reagir.</div></div>
+      <div class="stat"><div class="num">5</div><div class="cap">EPIs que precisam ser checados por pessoa, o tempo todo, em cada posto.</div></div>
+      <div class="stat"><div class="num">24/7</div><div class="cap">de vigilância humana é caro, cansa e falha. O olho desatento não escala.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A VIRADA ============ -->
+<section class="band turn" id="virada">
+  <div class="wrap reveal">
+    <div class="scene-tag" style="justify-content:center">A virada</div>
+    <h2 class="h2">E se a câmera que você <span class="hl">já tem</span><br>pudesse prever o acidente?</h2>
+    <p class="lead">Sem trocar o hardware. Sem nuvem obrigatória. Só uma camada de inteligência sobre o stream que já existe.</p>
+  </div>
+</section>
+
+<!-- ============ ATO 2 · A SOLUÇÃO ============ -->
+<section class="band soft" id="solucao">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="scene-tag" style="justify-content:center">Ato 2 · A solução</div>
+      <h2 class="h2">Tortuga: um sensor cognitivo<br>que enxerga conformidade.</h2>
+      <p class="lead center">Dois modelos YOLOv8 sobre o mesmo stream, em paralelo. A decisão é fundida na camada de aplicação: o que o trabalhador veste, como ele se move e onde.</p>
+    </div>
+    <div class="phase-grid">
+      <article class="phase-card reveal">
+        <div class="glow"></div>
+        <div class="phase-num">Fase 1 · O que veste</div>
+        <h3>Detecção de EPIs em tempo real</h3>
+        <p>Capacete, óculos, protetor auricular, bota e colete de alta visibilidade, distinguindo presente de ausente, por pessoa. Roda em CUDA, Metal ou CPU, com inferência a 640px para captar EPIs pequenos.</p>
+      </article>
+      <article class="phase-card reveal">
+        <div class="glow"></div>
+        <div class="phase-num">Fase 2 · Como se move</div>
+        <h3>Pose e análise comportamental</h3>
+        <p>17 keypoints (COCO), scores ergonômicos RULA/REBA automáticos (NR-17) e predição de queda 0,5 a 1,5 s antes do impacto (NR-35). A mesma pilha da Fase 1, evoluindo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ O DIFERENCIAL ============ -->
+<section class="band cow-band" id="diferencial">
+  <div class="wrap">
+    <div class="cow-head reveal">
+      <span class="cow-kicker">O diferencial · o que ninguém mais faz</span>
+      <h2 class="h2">Detectar a infração qualquer um detecta.<br><span class="pink">Prever o risco é outro jogo.</span></h2>
+      <p class="cow-lead">Numa banca, num galpão, num mercado de fornecedores: o que faz alguém parar e olhar não é flagrar o erro. É antecipá-lo. Estes pontos são memoráveis, e são nossos.</p>
+    </div>
+    <div class="cow-grid">
+      <article class="cow-card reveal">
+        <div class="ic">⏱️</div>
+        <h4>Prevê a queda</h4>
+        <p>A velocidade angular do tronco antecipa a queda de 0,5 a 1,5 s antes do impacto. Tempo suficiente para um alerta valer.</p>
+        <span class="tagline">Da detecção à prevenção</span>
+      </article>
+      <article class="cow-card reveal">
+        <div class="ic">👤</div>
+        <h4>Ausência sem classe "NO-X"</h4>
+        <p>A falta de um EPI é inferida na decisão e atribuída à pessoa certa, mesmo com várias em cena. Funciona para os 5 EPIs de uma vez.</p>
+        <span class="tagline">Engenharia não-óbvia</span>
+      </article>
+      <article class="cow-card reveal">
+        <div class="ic">📐</div>
+        <h4>Ergonomia automatizada</h4>
+        <p>Coordenadas viram score RULA/REBA reconhecido pela NR-17. Um índice por operador e turno para o SSMA, sem planilha manual.</p>
+        <span class="tagline">Norma vira número</span>
+      </article>
+      <article class="cow-card reveal">
+        <div class="ic">🧍</div>
+        <h4>Filtro anatômico</h4>
+        <p>Não confunde avaliador, manequim ou máquina com trabalhador. Pensado para o ambiente real da Fase 4.</p>
+        <span class="tagline">Robusto de propósito</span>
+      </article>
+      <article class="cow-card reveal">
+        <div class="ic">🛡️</div>
+        <h4>Engenharia honesta</h4>
+        <p>Achamos e corrigimos uma regressão de dataset, e blindamos o treino: ele aborta sozinho se uma classe ficar vazia. Dados, não opiniões.</p>
+        <span class="tagline">Confiança que se prova</span>
+      </article>
+      <article class="cow-card reveal">
+        <div class="ic">♻️</div>
+        <h4>Aproveita o que existe</h4>
+        <p>Roda sobre a câmera IP que a planta já tem e exporta para edge (ONNX/TensorRT). Sem CAPEX de hardware novo.</p>
+        <span class="tagline">Barato de adotar</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO AO VIVO ============ -->
+<section class="band" id="demo">
+  <div class="wrap">
+    <div class="board-head reveal">
+      <div class="scene-tag" style="justify-content:center">Ato 3 · A demo, cena a cena</div>
+      <h2 class="h2">Três cenas. Uma história.</h2>
+      <p class="lead center">É o que a banca vê ao vivo, com vídeo de backup caso a câmera falhe. A mesma pessoa, atribuição por indivíduo, em multi-pessoa.</p>
+    </div>
+    <div class="board">
+      <article class="panel reveal">
+        <div class="frame s1">
+          <span class="scene-no">Cena 1</span>
+          <div class="verdict">ÁREA SEGURA</div>
+        </div>
+        <div class="body">
+          <div class="shot">Plano aberto · esqueleto verde</div>
+          <p>Operador com capacete e postura correta. RULA e REBA baixos. Tudo verde: a conformidade é visível em um relance.</p>
+        </div>
+      </article>
+      <article class="panel reveal">
+        <div class="frame s2">
+          <span class="scene-no">Cena 2</span>
+          <div class="verdict">SEM: CAPACETE</div>
+        </div>
+        <div class="body">
+          <div class="shot">Close · caixa vermelha por pessoa</div>
+          <p>Ele tira o capacete. Caixa vermelha e aviso atribuídos àquela pessoa específica, mesmo com mais gente em cena.</p>
+        </div>
+      </article>
+      <article class="panel reveal">
+        <div class="frame s3">
+          <span class="scene-no">Cena 3</span>
+          <div class="verdict">RISCO IMEDIATO</div>
+        </div>
+        <div class="body">
+          <div class="shot">Câmera tensa · predição de queda</div>
+          <p>Ele inclina o tronco simulando perda de equilíbrio. O sistema marca risco imediato e prevê a queda antes do impacto.</p>
+        </div>
+      </article>
+    </div>
+    <p class="board-note">Métrica honesta: o modelo de pose é COCO pré-treinado e generaliza para a sala. PCK, acurácia postural e latência são medidos na máquina da demo e reportados na arguição.</p>
+  </div>
+</section>
+
+<!-- ============ HARDWARE ============ -->
+<section class="band dark" id="hardware">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="pill">A solução na ponta</span>
+      <h2 class="h2">Conformidade no posto de trabalho.</h2>
+      <p class="lead center">Um nó de borda de baixo consumo leva o veredito do Tortuga para o chão de fábrica, sem depender da nuvem.</p>
+    </div>
+    <div class="hw">
+      <div class="hw-stage reveal">
+        <div class="hw-frame" id="hwFrame">
+          <img src="fotos/D13CE3E0-EABF-41A0-A4A4-8DFDC626A8D9.PNG" alt="Hardware Tortuga: ESP32 com tela OLED exibindo TORTUGA CONTROLE EPI · CONFORME e LEDs indicadores">
+        </div>
+      </div>
+      <ul class="hw-specs reveal">
+        <li><span class="sic">🔲</span><div><h4>Microcontrolador ESP32</h4><p>Processamento na borda, Wi-Fi integrado e exportação ONNX/TensorRT prevista para a Fase 4.</p></div></li>
+        <li><span class="sic">🖥️</span><div><h4>Tela OLED 0,96"</h4><p>Veredito em tempo real: CONFORME ou violação, direto no posto de trabalho.</p></div></li>
+        <li><span class="sic">🟢</span><div><h4>2 LEDs indicadores</h4><p>Verde para conformidade, vermelho para violação. Feedback legível à distância.</p></div></li>
+        <li><span class="sic">⚡</span><div><h4>Baixo consumo</h4><p>Alta eficiência: aproveita a câmera IP existente, sem trocar o hardware da planta.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A PROVA ============ -->
+<section class="band soft" id="prova">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="scene-tag" style="justify-content:center">A prova · dados, não opiniões</div>
+      <h2 class="h2">Números honestos.</h2>
+      <p class="lead center">O que medimos, não estimativas. RULA/REBA e NR-17/35 dão à banca a base normativa; LGPD garante a anonimização por operador.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric reveal"><div class="big">0,83</div><div class="lbl">mAP@0.5 do detector de EPI</div></div>
+      <div class="metric reveal"><div class="big">17</div><div class="lbl">keypoints COCO de pose</div></div>
+      <div class="metric reveal"><div class="big">1,5s</div><div class="lbl">antecedência na predição de queda</div></div>
+      <div class="metric reveal"><div class="big">≤200ms</div><div class="lbl">meta de latência ponta a ponta</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPI × TORTUGA ============ -->
+<section class="band partner" id="spi-tortuga">
+  <div class="wrap reveal">
+    <div class="scene-tag" style="justify-content:center;color:var(--secondary)">A parceria</div>
+    <h2 class="h2">SPI × Tortuga.</h2>
+    <p class="lead center" style="color:#a1a1a6">A SPI traz o desafio e o ambiente industrial real. O Tortuga é a solução construída para ele. Juntos: <em>technology to exceed limits</em>, aplicada à segurança de quem está no chão de fábrica.</p>
+    <div class="lockup">
+      <img class="spi-logo" src="ogo/SPI.png" alt="SPI · Technology to exceed limits">
+      <span class="x">×</span>
+      <span class="tortuga-mark">Tortuga</span>
+    </div>
+    <div class="roles">
+      <div class="role">
+        <div class="who tag-spi">SPI · o desafio</div>
+        <p>Integração de Sistemas. Define o contexto da Metaindústria, a câmera IP existente e a régua de avaliação do Challenge. É o problema real do mundo industrial.</p>
+      </div>
+      <div class="role">
+        <div class="who">Tortuga · a solução</div>
+        <p>A camada cognitiva sobre esse stream: detecção de EPI, pose, ergonomia e predição de queda. Da detecção à prevenção, sem trocar o hardware da planta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ O PEDIDO ============ -->
+<section class="band ask" id="pedido">
+  <div class="wrap reveal">
+    <div class="scene-tag" style="justify-content:center">O pedido · fechamento</div>
+    <h2 class="h2">Da detecção à prevenção.</h2>
+    <p class="lead">Fase 3: notificação inteligente em três níveis de severidade, linguagem educativa, não punitiva. Fase 4: rodar na câmera IP da Metaindústria, no edge.</p>
+    <div class="ask-points">
+      <span>✅ Validar a política de severidade</span>
+      <span>✅ Definir os canais prioritários</span>
+      <span>✅ Aprovar o piloto na Metaindústria</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <img class="foot-spi" src="ogo/SPI.png" alt="SPI · Technology to exceed limits">
+      <div>Projeto Tortuga · PPE Safety Monitor · Innovation Challenge CUP 2026 · FIAP × SPI</div>
+    </div>
+    <div>RULA/REBA · NR-06/17/35 · LGPD-aware</div>
+  </div>
+</footer>
+
+<script>
+/* 1) Reveal on scroll */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* 2) Hardware 3D tilt */
+(function(){
+  const stage=document.querySelector('.hw-stage');
+  const frame=document.getElementById('hwFrame');
+  if(!stage||!frame)return;
+  stage.addEventListener('mousemove',e=>{
+    const r=stage.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width-.5;
+    const py=(e.clientY-r.top)/r.height-.5;
+    frame.style.transform=`rotateX(${8-py*16}deg) rotateY(${-12+px*22}deg)`;
+  });
+  stage.addEventListener('mouseleave',()=>{
+    frame.style.transform='rotateX(8deg) rotateY(-12deg)';
+  });
+})();
+</script>
+</body>
+</html>
